@@ -11,6 +11,6 @@ case "$(uname -s)" in
 esac
 
 cd handlers
-go build -buildmode=plugin -o ../customer${EXT} *.go
+go build -buildmode=plugin -o ../customer${EXT} .
 echo "✓ Plugin built successfully: customer${EXT}"
 

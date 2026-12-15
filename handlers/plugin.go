@@ -6,7 +6,6 @@ import (
 	"strings"
 
 	"github.com/jmoiron/sqlx"
-	sdk "github.com/linearbits/erp-backend/pkg/module-sdk"
 	"go.uber.org/zap"
 )
 
@@ -18,7 +17,7 @@ type CustomerPlugin struct {
 }
 
 // NewCustomerPlugin creates a new plugin instance
-func NewCustomerPlugin() sdk.ModulePlugin {
+func NewCustomerPlugin() *CustomerPlugin {
 	return &CustomerPlugin{}
 }
 

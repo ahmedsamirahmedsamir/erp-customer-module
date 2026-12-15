@@ -1,9 +1,8 @@
-import React, { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Plus, Users, Target, TrendingUp } from 'lucide-react'
-import { 
-  api, DataTable, LoadingSpinner, StatusBadge, 
-  ActionButtons, EmptyState 
+import {
+    api, DataTable, LoadingSpinner, StatusBadge,
+    ActionButtons, EmptyState
 } from '@erp-modules/shared'
 import toast from 'react-hot-toast'
 

@@ -1,7 +1,6 @@
-import React from 'react'
 import { BarChart3, Users, Contact, Target, TrendingUp } from 'lucide-react'
 import { TabContainer } from '@erp-modules/shared'
-import { CustomerDashboard } from './CustomerDashboard'
+import CustomerDashboard from './CustomerDashboard'
 import { CustomerList } from './CustomerList'
 import { ContactList } from './ContactList'
 import { SegmentsList } from './SegmentsList'

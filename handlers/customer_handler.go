@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"time"
 
-	sdk "github.com/linearbits/erp-backend/pkg/module-sdk"
+	"github.com/ahmedsamirahmedsamir/erp-shared-module/pluginutil"
 	"github.com/go-chi/chi/v5"
 	"github.com/jmoiron/sqlx"
 	"go.uber.org/zap"
@@ -34,7 +34,7 @@ func (h *CustomerHandler) GetCustomers(w http.ResponseWriter, r *http.Request) {
 		limit = "50"
 	}
 
-	qb := sdk.NewQueryBuilder("SELECT * FROM customers WHERE 1=1")
+	qb := pluginutil.NewQueryBuilder("SELECT * FROM customers WHERE 1=1")
 	qb.AddOptionalCondition("status = $%d", status)
 	if search != "" {
 		qb.AddCondition("(first_name ILIKE $%d OR last_name ILIKE $%d OR company_name ILIKE $%d OR email ILIKE $%d)", "%"+search+"%")
@@ -46,11 +46,11 @@ func (h *CustomerHandler) GetCustomers(w http.ResponseWriter, r *http.Request) {
 	var customers []Customer
 	if err := h.db.Select(&customers, query, args...); err != nil {
 		h.logger.Error("Failed to fetch customers", zap.Error(err))
-		sdk.WriteInternalError(w, "Failed to fetch customers")
+		pluginutil.WriteInternalError(w, "Failed to fetch customers")
 		return
 	}
 
-	sdk.WriteSuccess(w, map[string]interface{}{
+	pluginutil.WriteSuccess(w, map[string]interface{}{
 		"customers": customers,
 		"count":     len(customers),
 	})
@@ -61,30 +61,30 @@ func (h *CustomerHandler) GetCustomer(w http.ResponseWriter, r *http.Request) {
 	idStr := chi.URLParam(r, "id")
 	id, err := strconv.Atoi(idStr)
 	if err != nil {
-		sdk.WriteBadRequest(w, "Invalid customer ID")
+		pluginutil.WriteBadRequest(w, "Invalid customer ID")
 		return
 	}
 
 	var customer Customer
 	err = h.db.Get(&customer, "SELECT * FROM customers WHERE id = $1", id)
 	if err != nil {
-		if sdk.IsNoRows(err) {
-			sdk.WriteNotFound(w, "Customer not found")
+		if pluginutil.IsNoRows(err) {
+			pluginutil.WriteNotFound(w, "Customer not found")
 			return
 		}
 		h.logger.Error("Failed to fetch customer", zap.Error(err))
-		sdk.WriteInternalError(w, "Failed to fetch customer")
+		pluginutil.WriteInternalError(w, "Failed to fetch customer")
 		return
 	}
 
-	sdk.WriteSuccess(w, customer)
+	pluginutil.WriteSuccess(w, customer)
 }
 
 // CreateCustomer creates a new customer
 func (h *CustomerHandler) CreateCustomer(w http.ResponseWriter, r *http.Request) {
 	var req Customer
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		sdk.WriteBadRequest(w, "Invalid request body")
+		pluginutil.WriteBadRequest(w, "Invalid request body")
 		return
 	}
 
@@ -108,11 +108,11 @@ func (h *CustomerHandler) CreateCustomer(w http.ResponseWriter, r *http.Request)
 
 	if err != nil {
 		h.logger.Error("Failed to create customer", zap.Error(err))
-		sdk.WriteInternalError(w, "Failed to create customer")
+		pluginutil.WriteInternalError(w, "Failed to create customer")
 		return
 	}
 
-	sdk.WriteCreated(w, map[string]interface{}{
+	pluginutil.WriteCreated(w, map[string]interface{}{
 		"id":              id,
 		"customer_number": customerNumber,
 		"created_at":      createdAt,
@@ -126,13 +126,13 @@ func (h *CustomerHandler) UpdateCustomer(w http.ResponseWriter, r *http.Request)
 	idStr := chi.URLParam(r, "id")
 	id, err := strconv.Atoi(idStr)
 	if err != nil {
-		sdk.WriteBadRequest(w, "Invalid customer ID")
+		pluginutil.WriteBadRequest(w, "Invalid customer ID")
 		return
 	}
 
 	var req map[string]interface{}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		sdk.WriteBadRequest(w, "Invalid request body")
+		pluginutil.WriteBadRequest(w, "Invalid request body")
 		return
 	}
 
@@ -140,7 +140,7 @@ func (h *CustomerHandler) UpdateCustomer(w http.ResponseWriter, r *http.Request)
 	var exists bool
 	h.db.Get(&exists, "SELECT EXISTS(SELECT 1 FROM customers WHERE id = $1)", id)
 	if !exists {
-		sdk.WriteNotFound(w, "Customer not found")
+		pluginutil.WriteNotFound(w, "Customer not found")
 		return
 	}
 
@@ -164,7 +164,7 @@ func (h *CustomerHandler) UpdateCustomer(w http.ResponseWriter, r *http.Request)
 	}
 
 	if len(updates) == 0 {
-		sdk.WriteBadRequest(w, "No fields to update")
+		pluginutil.WriteBadRequest(w, "No fields to update")
 		return
 	}
 
@@ -178,11 +178,11 @@ func (h *CustomerHandler) UpdateCustomer(w http.ResponseWriter, r *http.Request)
 	_, err = h.db.Exec(query, args...)
 	if err != nil {
 		h.logger.Error("Failed to update customer", zap.Error(err))
-		sdk.WriteInternalError(w, "Failed to update customer")
+		pluginutil.WriteInternalError(w, "Failed to update customer")
 		return
 	}
 
-	sdk.WriteSuccess(w, map[string]interface{}{"message": "Customer updated successfully"})
+	pluginutil.WriteSuccess(w, map[string]interface{}{"message": "Customer updated successfully"})
 }
 
 // DeleteCustomer soft deletes a customer
@@ -190,18 +190,18 @@ func (h *CustomerHandler) DeleteCustomer(w http.ResponseWriter, r *http.Request)
 	idStr := chi.URLParam(r, "id")
 	id, err := strconv.Atoi(idStr)
 	if err != nil {
-		sdk.WriteBadRequest(w, "Invalid customer ID")
+		pluginutil.WriteBadRequest(w, "Invalid customer ID")
 		return
 	}
 
 	_, err = h.db.Exec("UPDATE customers SET status = 'inactive' WHERE id = $1", id)
 	if err != nil {
 		h.logger.Error("Failed to delete customer", zap.Error(err))
-		sdk.WriteInternalError(w, "Failed to delete customer")
+		pluginutil.WriteInternalError(w, "Failed to delete customer")
 		return
 	}
 
-	sdk.WriteSuccess(w, map[string]interface{}{"message": "Customer deleted successfully"})
+	pluginutil.WriteSuccess(w, map[string]interface{}{"message": "Customer deleted successfully"})
 }
 
 // GetSupportTickets retrieves support tickets
@@ -209,7 +209,7 @@ func (h *CustomerHandler) GetSupportTickets(w http.ResponseWriter, r *http.Reque
 	customerID := r.URL.Query().Get("customer_id")
 	status := r.URL.Query().Get("status")
 
-	qb := sdk.NewQueryBuilder("SELECT * FROM support_tickets WHERE 1=1")
+	qb := pluginutil.NewQueryBuilder("SELECT * FROM support_tickets WHERE 1=1")
 	qb.AddOptionalCondition("customer_id = $%d", customerID)
 	qb.AddOptionalCondition("status = $%d", status)
 
@@ -219,11 +219,11 @@ func (h *CustomerHandler) GetSupportTickets(w http.ResponseWriter, r *http.Reque
 	var tickets []SupportTicket
 	if err := h.db.Select(&tickets, query, args...); err != nil {
 		h.logger.Error("Failed to fetch support tickets", zap.Error(err))
-		sdk.WriteInternalError(w, "Failed to fetch support tickets")
+		pluginutil.WriteInternalError(w, "Failed to fetch support tickets")
 		return
 	}
 
-	sdk.WriteSuccess(w, map[string]interface{}{
+	pluginutil.WriteSuccess(w, map[string]interface{}{
 		"tickets": tickets,
 		"count":   len(tickets),
 	})
@@ -233,15 +233,15 @@ func (h *CustomerHandler) GetSupportTickets(w http.ResponseWriter, r *http.Reque
 func (h *CustomerHandler) CreateSupportTicket(w http.ResponseWriter, r *http.Request) {
 	var req SupportTicket
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		sdk.WriteBadRequest(w, "Invalid request body")
+		pluginutil.WriteBadRequest(w, "Invalid request body")
 		return
 	}
 
-	if err := sdk.ValidateRequired(map[string]interface{}{
+	if err := pluginutil.ValidateRequired(map[string]interface{}{
 		"subject":     req.Subject,
 		"description": req.Description,
 	}); err != nil {
-		sdk.WriteBadRequest(w, err.Error())
+		pluginutil.WriteBadRequest(w, err.Error())
 		return
 	}
 
@@ -261,11 +261,11 @@ func (h *CustomerHandler) CreateSupportTicket(w http.ResponseWriter, r *http.Req
 
 	if err != nil {
 		h.logger.Error("Failed to create support ticket", zap.Error(err))
-		sdk.WriteInternalError(w, "Failed to create support ticket")
+		pluginutil.WriteInternalError(w, "Failed to create support ticket")
 		return
 	}
 
-	sdk.WriteCreated(w, map[string]interface{}{
+	pluginutil.WriteCreated(w, map[string]interface{}{
 		"id":            id,
 		"ticket_number": ticketNumber,
 		"created_at":    createdAt,

@@ -1,4 +1,3 @@
-import React from 'react'
 import { Users, UserPlus, TrendingUp, Award, BarChart3, Users as UsersIcon } from 'lucide-react'
 import { ModuleDashboard, useModuleQuery } from '@erp-modules/shared'
 import { OverviewTab } from './tabs/OverviewTab'

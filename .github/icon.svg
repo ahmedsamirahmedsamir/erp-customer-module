@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-labelledby="title">
+  <title id="title">Two customer silhouettes beside a heart</title>
+  <defs>
+    <linearGradient id="sky" x2=".74" y2="1">
+      <stop stop-color="#892e55"/><stop offset="1" stop-color="#2f163e"/>
+    </linearGradient>
+    <linearGradient id="a" x1=".2" y1="0" x2=".65" y2="1">
+      <stop stop-color="#ffc8e2"/><stop offset="1" stop-color="#fb6293"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="124" height="124" rx="31" fill="url(#sky)" stroke="#ffc8e2" stroke-width="2" stroke-opacity=".5"/>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path d="M13 42V33Q13 13 34 13H55M73 115H94Q115 115 115 94V85" fill="none" stroke="#ffc8e2" stroke-width="2" opacity=".25"/>
+    <circle cx="79" cy="51" r="17" fill="#ffc8e2"/><path d="M52 93Q53 67 79 67Q105 67 107 93Z" fill="#ffc8e2"/><path d="M18 99Q19 67 50 67Q82 67 84 99Z" fill="url(#a)" stroke="#2f163e" stroke-width="4"/><circle cx="50" cy="48" r="20" fill="#f7fcff" stroke="#2f163e" stroke-width="4"/><path d="M90 54C56 33 80 12 90 29C101 12 124 33 90 54Z" fill="#8ff5ed" stroke="#2f163e" stroke-width="4"/><g transform="translate(26 27) scale(0.7)"><path d="M0-10Q1-1 10 0Q1 1 0 10Q-1 1-10 0Q-1-1 0-10Z" fill="#8ff5ed"/></g>
+  </g>
+</svg>
